@@ -1,0 +1,93 @@
+name: Build .deb
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a GitHub release with the .deb attached"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build .deb (pinned upstream AppImage, checksum-verified)
+        id: build
+        run: bash build.sh
+
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          DEB="${{ steps.build.outputs.deb_path }}"
+          dpkg-deb --info "$DEB"
+          dpkg-deb --contents "$DEB" > /tmp/contents.txt
+          echo "--- contents (first 60 entries) ---"
+          head -n 60 /tmp/contents.txt
+          echo "--- total entries ---"
+          wc -l /tmp/contents.txt
+          echo "--- required paths present ---"
+          grep -q './opt/simpmusic/AppRun' /tmp/contents.txt
+          grep -q './opt/simpmusic/bin/simpmusic' /tmp/contents.txt
+          grep -q './usr/bin/simpmusic' /tmp/contents.txt
+          grep -q './usr/share/applications/simpmusic.desktop' /tmp/contents.txt
+          grep -q './usr/share/icons/hicolor/1024x1024/apps/simpmusic.png' /tmp/contents.txt
+          (cd dist && sha256sum -c "${{ steps.build.outputs.deb_name }}.sha256")
+          ls -lh dist/
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: simpmusic-deb
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
+          if-no-files-found: error
+
+      - name: Publish release
+        if: >-
+          (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+          || inputs.publish_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.build.outputs.version }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION}"
+          fi
+          cat > /tmp/release-notes.md <<EOF
+          Unofficial Debian/Ubuntu/Linux Mint package of [SimpMusic ${VERSION}](https://github.com/maxrave-dev/SimpMusic/releases/tag/v${VERSION}) (GPL-3.0).
+
+          Built by CI from the pinned official upstream \`SimpMusic-x86_64.AppImage\`, SHA-256 verified against the digest published on the upstream release, then extracted to \`/opt/simpmusic\` (no FUSE needed).
+
+          Install (amd64):
+
+          \`\`\`bash
+          sudo apt install ./simpmusic_${{ steps.build.outputs.pkg_version }}_amd64.deb
+          \`\`\`
+
+          Verify the download with the attached \`.sha256\` file: \`sha256sum -c simpmusic_${{ steps.build.outputs.pkg_version }}_amd64.deb.sha256\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.deb dist/*.deb.sha256 --clobber
+          else
+            gh release create "$TAG" dist/*.deb dist/*.deb.sha256 \
+              --title "SimpMusic ${VERSION} (.deb)" \
+              --notes-file /tmp/release-notes.md
+          fi
+          gh release view "$TAG"

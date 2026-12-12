@@ -1,0 +1,6 @@
+.build/
+dist/
+squashfs-root/
+*.AppImage
+*.deb
+*.deb.sha256

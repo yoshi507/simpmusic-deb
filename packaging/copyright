@@ -1,0 +1,22 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: SimpMusic
+Upstream-Contact: maxrave-dev
+Source: https://github.com/maxrave-dev/SimpMusic
+
+Files: *
+Copyright: The SimpMusic project and contributors
+License: GPL-3.0
+ SimpMusic is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation, version 3 of the License.
+ .
+ On Debian systems, the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+ .
+ Corresponding source for the packaged version is available from the
+ upstream release page:
+ https://github.com/maxrave-dev/SimpMusic/releases
+
+Files: debian packaging (build script, launcher, desktop file)
+Copyright: yoshi507
+License: MIT

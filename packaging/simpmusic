@@ -1,0 +1,4 @@
+#!/bin/sh
+# Launcher for the SimpMusic .deb: the upstream AppImage contents live
+# extracted under /opt/simpmusic, and AppRun is relocatable.
+exec /opt/simpmusic/AppRun "$@"
