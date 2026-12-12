@@ -13,18 +13,18 @@
 # DEB_REVISION back to 1.
 set -euo pipefail
 
-UPSTREAM_VERSION="2.7.0"
+UPSTREAM_VERSION="2.8.0"
 UPSTREAM_TAG="v${UPSTREAM_VERSION}"
 APPIMAGE_NAME="SimpMusic-x86_64.AppImage"
 APPIMAGE_URL="https://github.com/maxrave-dev/SimpMusic/releases/download/${UPSTREAM_TAG}/${APPIMAGE_NAME}"
-APPIMAGE_SHA256="f98f3ffd672157350921a3c73b7d09b878c6846e03fb0c3e2f65b48e3eb81bca"
+APPIMAGE_SHA256="e267abb50c13e5f04c17f6012013aebeb5506b2f9166a92c4069875aec2b05c2"
 DEB_REVISION="${DEB_REVISION:-1}"
 PKG_VERSION="${UPSTREAM_VERSION}-${DEB_REVISION}"
 ARCH="amd64"
 
-# Upstream v2.7.0 release date; used for file timestamps so rebuilds of the
+# Upstream v2.8.0 release date; used for file timestamps so rebuilds of the
 # same pin produce the same package contents.
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795777853}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1797071165}"
 
 cd "$(dirname "$0")"
 WORK_DIR="${WORK_DIR:-$PWD/.build}"
