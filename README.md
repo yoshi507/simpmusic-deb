@@ -19,8 +19,8 @@ Download the `.deb` from this repo's
 
 ```bash
 cd ~/Downloads
-sha256sum -c simpmusic_2.8.0-1_amd64.deb.sha256   # optional but recommended
-sudo apt install ./simpmusic_2.8.0-1_amd64.deb
+sha256sum -c simpmusic_2.9.0-1_amd64.deb.sha256   # optional but recommended
+sudo apt install ./simpmusic_2.9.0-1_amd64.deb
 simpmusic
 ```
 
@@ -40,8 +40,8 @@ sudo apt remove simpmusic
 
 `build.sh` pins one upstream release and verifies it before packaging:
 
-- Upstream: `maxrave-dev/SimpMusic` **v2.8.0**, asset `SimpMusic-x86_64.AppImage`
-- SHA-256: `e267abb50c13e5f04c17f6012013aebeb5506b2f9166a92c4069875aec2b05c2`
+- Upstream: `maxrave-dev/SimpMusic` **v2.9.0**, asset `SimpMusic-x86_64.AppImage`
+- SHA-256: `491f1fedbf035e32ca11507a39a4c27bc8eb956127957a86f91b56417ebab104`
   (the digest published on the upstream GitHub release; the build fails if
   the download doesn't match)
 
@@ -49,7 +49,7 @@ Build it yourself:
 
 ```bash
 bash build.sh
-ls dist/   # simpmusic_2.8.0-1_amd64.deb + .sha256
+ls dist/   # simpmusic_2.9.0-1_amd64.deb + .sha256
 ```
 
 Needs: `bash`, `curl`, `sha256sum`, `dpkg-deb` (any Debian/Ubuntu/Mint).
@@ -67,7 +67,7 @@ GitHub release.
 2. In `build.sh`, update `UPSTREAM_VERSION` and `APPIMAGE_SHA256`, and set
    `SOURCE_DATE_EPOCH` to the upstream release date (`date -u -d '<date>' +%s`).
 3. Update the version in this README, commit, and push a matching tag
-   (e.g. `v2.8.0`) — or run the workflow manually with "publish release".
+   (e.g. `v2.9.0`) — or run the workflow manually with "publish release".
 
 ## Notes
 
